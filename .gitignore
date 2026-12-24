@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+/traces/
+/approvals/
+*key*.json
+world/
+*.duckdb
+evals/results/
+config.local.yaml
