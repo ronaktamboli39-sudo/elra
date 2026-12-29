@@ -466,13 +466,13 @@ def build(scenario_id: str, scenario, out_dir: Path, seed: int = 0) -> Path:
     for rel in FILES:
         path = out_dir / "code" / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(w.file_at(rel, w.now), newline="\n")
+        path.write_text(w.file_at(rel, w.now), newline="\n", encoding="utf-8")
 
     (out_dir / "ground_truth.json").write_text(json.dumps({
         "scenario_id": scenario_id, "status": truth["status"], "category": truth["category"],
         "where": truth["where"], "root_change_id": root, "explanation": truth["explanation"],
-        "signal": signal.model_dump(mode="json")}, indent=2) + "\n")
+        "signal": signal.model_dump(mode="json")}, indent=2) + "\n", encoding="utf-8")
     config = out_dir / "config.yaml"
     config.write_text(f'mode: local\nnow: "{iso(w.now)}"\nlocal: {{world_dir: "."}}\n'
-                      'llm: {provider: gemini, model: ""}\n')
+                      'llm: {provider: gemini, model: ""}\n', encoding="utf-8")
     return config

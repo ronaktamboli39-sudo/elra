@@ -1,0 +1,5 @@
+name: Framework or application-code defects
+category: code_change
+signs: exceptions or wrong output after a release or library upgrade
+checks: deploy history, stack traces, code search around the failing step
+fixes: patch or roll back the release

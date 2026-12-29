@@ -40,7 +40,8 @@ class GeminiLLMClient(BaseJSONLLMClient):
             raise LLMConfigError("GEMINI_API_KEY is required for provider 'gemini'")
 
         self._genai = genai
-        self._client = genai.Client(api_key=api_key)
+        # Recent SDK versions default to "v1", where model aliases and structured output are not available.
+        self._client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
         self.model = model or os.environ.get("LLM_MODEL") or DEFAULT_MODEL
 
     def _call_once(self, system: str, user: str, schema: dict) -> str:
@@ -65,6 +66,13 @@ class GeminiLLMClient(BaseJSONLLMClient):
                 raise _Transient(message) from e
             if "UNAVAILABLE" in message or "DEADLINE_EXCEEDED" in message:
                 raise _Transient(message) from e
+            if code == 404:
+                try:
+                    names = [m.name.removeprefix("models/") for m in self._client.models.list()]
+                except Exception:
+                    names = []
+                flash = ", ".join(n for n in names if "flash" in n) or "could not list them"
+                raise LLMConfigError(f"Model '{self.model}' was not found. Set LLM_MODEL to one of: {flash}") from e
             raise
 
         used = getattr(response, "usage_metadata", None)

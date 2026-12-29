@@ -4,6 +4,7 @@
 | Provider | Default model id | Override |
 |---|---|---|
 | Google Gemini | `gemini-flash-latest` (an alias; record the resolved version you run) | `LLM_MODEL` |
+| Ollama (local, open model) | `qwen3.5:4b` (check the model licence) | `LLM_MODEL` |
 | Anthropic | `claude-sonnet-5-6` | `LLM_MODEL` |
 
 ## Token and tool-call totals

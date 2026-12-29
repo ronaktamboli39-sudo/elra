@@ -21,10 +21,27 @@ python run.py
 It installs into `.venv`, builds a demo incident and opens the app. In the app click **Detect signals**, choose **Detected**, then **Investigate**.
 Traces are saved in `traces/`. See `docs/DESIGN.md`, `docs/USAGE_DECLARATION.md` and `docs/REPRODUCIBILITY.md`.
 
+## Level 2 live demo
+1. `python run.py`, then **Detect signals**, choose **Detected**, **Investigate**.
+2. Read the approval package: fix, risks, impact, validation queries, rollback.
+3. Enter your name and a comment, click **Send back**, then **Re-investigate with this feedback**.
+4. **Approve** revision 2. Nothing is applied to any system.
+
+## Run on any incident bundle
+```bash
+python run.py                      # once, to install
+.venv/bin/python -m rca.bundle PATH/TO/BUNDLE     # Windows: .venv\Scripts\python
+.venv/bin/python -m rca investigate --config world/bundle/config.yaml --signal "what looks wrong"
+```
+Tables (CSV, Parquet), logs, configs, code and git history are read; the bundle is never changed. Optional `assets.yaml` in the bundle sets `business_impact` and `sla_hours` per asset.
+
 ## Submission artefacts
 With a model key set, run `.venv/bin/python -m rca.submit` (Windows: `.venv\\Scripts\\python -m rca.submit`). It writes reasoning traces, approval packages (JSON and Markdown) and token totals to `submission/`. Commit that folder.
 
 A decision is recorded with `python -m rca.approval submission/approvals/AP-....json approve --reviewer NAME`, or with the buttons in the app. The agent never applies a fix.
+
+## Run with a local open model (no key, no quota)
+Install Ollama, run `ollama pull qwen3.5:4b`, then set `LLM_PROVIDER=ollama` (and `LLM_MODEL` for another model) before `python run.py`.
 
 ## Local quickstart (Python 3.11+)
 ```bash
@@ -44,9 +61,9 @@ Use `--split holdout` for the held-out set. Evaluation writes markdown and JSON 
 Tests: `python -m pytest tests` (several minutes, mostly world generation).
 
 ## Status
-- Tests run on Python 3.12 with scripted models. No run against a live LLM or a live GCP project yet.
+- Tests run on Python 3.12 with scripted models. Spot-checked with a live Gemini model on two practice incidents. No live GCP run yet.
 - Detector only, 5 seeds. Development: incident raised 53/55, exact table 31/55, false alarms 0/5. Holdout: raised 21/25, exact table 10/25, false alarms 0/5. One duplicate-check rule may have been informed by a holdout run.
-- Agent diagnosis accuracy is not measured, and confidence scores are not calibrated.
+- Agent diagnosis accuracy has not been measured across the scenario set, and confidence scores are not calibrated.
 
 ## GCP setup
 ```bash

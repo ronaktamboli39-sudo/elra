@@ -36,10 +36,19 @@ flowchart LR
 - Secrets, e-mails, phone numbers, ID numbers and named personal fields are masked. This is pattern-based, so free-text names are not caught.
 
 ## 6. Limits
-- Not yet run against a live model or a live GCP project.
+- Spot-checked with a live Gemini model on two practice incidents only. Not run on a live GCP project.
 - The detector often names a related table rather than the exact one.
 - Test worlds are simulated and static.
-- "Send back" records the comment; it does not yet re-run the investigation.
 
-## 7. Human approval gate
-Each diagnosis produces an approval package (JSON and Markdown) with cited evidence, proposed change, risks, impact, validation and rollback. It stays pending until a person approves, rejects or sends it back. The agent applies nothing.
+## 7. Remediation and human approval gate
+- Each diagnosis produces an approval package (JSON and Markdown): cited evidence, proposed change, alternative, change risk, risks, impact, validation steps and rollback.
+- Affected downstream assets are computed from lineage by code.
+- Proposed validation queries are run through the read-only query tool. Refused or failing queries are dropped; the rest show their current result.
+- The package stays pending until a named person approves, rejects or sends it back. Approved and rejected are final.
+- Send back requires a comment. The agent investigates again with it and publishes a new revision; earlier ones are kept.
+- No component applies a change. The workflow ends at the gate.
+
+## 8. Investigation framework
+`rca/playbooks/` holds one YAML template for each of the nine failure classes and a generic fallback (name, category, signs, checks, fixes). They guide hypotheses; only retrieved evidence decides. **To add a class, add a YAML file.** No code changes.
+
+Each investigation has a tool-call budget and a 15 minute limit. Approved packages become past incidents the agent can search; they are leads and do not raise confidence. Instruction-like text in evidence is flagged in the package. `rca.bundle` turns an unfamiliar incident folder into the same read-only tools.

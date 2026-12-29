@@ -1,0 +1,5 @@
+name: SQL or transformation errors
+category: code_change
+signs: values or row counts wrong only after a transformation
+checks: compare input and output, diff the SQL, join keys and filters
+fixes: minimal SQL patch and backfill

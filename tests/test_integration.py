@@ -46,8 +46,9 @@ def test_detect_then_investigate(tmp_path):
 
     result = investigate(signals[0], cli.connect(cfg), Scripted(truth["root_change_id"]))
 
-    assert [e.tool for e in result.evidence] == [
-        "get_lineage", "list_changes", "pipeline_runs", "search_logs", "api_status", "get_diff"]
+    tools = [e.tool for e in result.evidence]
+    assert tools[:6] == ["upstream_health", "get_lineage", "list_changes", "pipeline_runs", "search_logs", "api_status"]
+    assert tools[6:] and set(tools[6:]) == {"get_diff"}  # candidate diffs are collected by code
     assert all(e.result.ok for e in result.evidence)
     assert result.root_change_id == truth["root_change_id"]
     assert result.status == "diagnosed"

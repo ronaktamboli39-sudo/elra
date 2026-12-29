@@ -52,4 +52,4 @@ def test_ground_truth_unreachable(tmp_path):
 def test_unique_tool_names(tmp_path):
     cfg = {"mode": "local", "now": NOW, "local": {"world_dir": str(tmp_path)}}
     names = [s.name for c in build_connectors(cfg) for s in c.tools()]
-    assert len(names) == len(set(names)) == 13
+    assert len(names) == len(set(names)) == 14

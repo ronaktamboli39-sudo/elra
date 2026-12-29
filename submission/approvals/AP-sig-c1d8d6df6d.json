@@ -1,0 +1,56 @@
+{
+  "revision": 1,
+  "history": [],
+  "signal": {
+    "id": "sig-c1d8d6df6d",
+    "detected_at": "2026-03-11T09:00:00Z",
+    "asset": "table:analytics.payment_reconciliation",
+    "metric": "unpaid_orders",
+    "observed": 15.0,
+    "expected": 5.0,
+    "description": "[severity 0.85] table:analytics.payment_reconciliation unpaid_orders rose to 15 (expected about 5) on 2026-03-08"
+  },
+  "affected_downstream": [],
+  "package_id": "AP-sig-c1d8d6df6d",
+  "created_at": "2026-12-29T17:22:11+00:00",
+  "approval_status": "pending_human_approval",
+  "incident": {
+    "status": "inconclusive",
+    "what": "Unable to determine what happened.",
+    "where": "table:analytics.payment_reconciliation",
+    "why": "Insufficient grounded evidence to explain why.",
+    "category": "unknown",
+    "confidence": 0.0,
+    "severity": "high",
+    "severity_reason": "200% deviation; 0 downstream table(s) exposed"
+  },
+  "causal_chain": [],
+  "cited_evidence": [],
+  "remediation": {
+    "proposed_change": "Do not apply a fix yet. Collect the missing information first.",
+    "risks": [],
+    "impact": "",
+    "validation_steps": [
+      "Hypothesis H1 (business_change: Legitimate customer behavior or payment method mix shift on 2026-03-08 (such as higher weekend usage of delayed settlement, bank transfer, or buy-now-pay-later options) caused an ordinary fluctuation in unpaid orders rather than a data pipeline fault.) was never tested.",
+      "Hypothesis H2 (config_change: Configuration change chg_079491bb increasing request_timeout_s on pipeline:ingest_orders allowed previously timed-out pending orders to be ingested without corresponding payment records yet being captured in payment-gateway.) was never tested.",
+      "Hypothesis H3 (upstream_source: The upstream payment processor service:payment-gateway experienced batch delivery or settlement delays beginning 2026-03-08, causing orders in table:staging.orders to temporarily lack matching transactions in table:staging.payments.) was never tested.",
+      "Hypothesis H4 (code_change: Matching or joining logic within pipeline:build_payment_reconciliation fails to link payments to orders under specific boundary conditions, artificially inflating the unpaid_orders count in table:analytics.payment_reconciliation.) was never tested.",
+      "No hypothesis could be distinguished as most likely with the available evidence.",
+      "5 model call(s) failed, so this result may be incomplete: LLMRateLimitedError: gave up after 8 attempts: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current u"
+    ],
+    "rollback": [],
+    "target_verified": false,
+    "validation_queries": []
+  },
+  "missing_information": [
+    "Hypothesis H1 (business_change: Legitimate customer behavior or payment method mix shift on 2026-03-08 (such as higher weekend usage of delayed settlement, bank transfer, or buy-now-pay-later options) caused an ordinary fluctuation in unpaid orders rather than a data pipeline fault.) was never tested.",
+    "Hypothesis H2 (config_change: Configuration change chg_079491bb increasing request_timeout_s on pipeline:ingest_orders allowed previously timed-out pending orders to be ingested without corresponding payment records yet being captured in payment-gateway.) was never tested.",
+    "Hypothesis H3 (upstream_source: The upstream payment processor service:payment-gateway experienced batch delivery or settlement delays beginning 2026-03-08, causing orders in table:staging.orders to temporarily lack matching transactions in table:staging.payments.) was never tested.",
+    "Hypothesis H4 (code_change: Matching or joining logic within pipeline:build_payment_reconciliation fails to link payments to orders under specific boundary conditions, artificially inflating the unpaid_orders count in table:analytics.payment_reconciliation.) was never tested.",
+    "No hypothesis could be distinguished as most likely with the available evidence.",
+    "5 model call(s) failed, so this result may be incomplete: LLMRateLimitedError: gave up after 8 attempts: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current u"
+  ],
+  "symptom": "[severity 0.85] table:analytics.payment_reconciliation unpaid_orders rose to 15 (expected about 5) on 2026-03-08",
+  "security_flags": [],
+  "decision": null
+}

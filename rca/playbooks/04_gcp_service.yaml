@@ -1,0 +1,5 @@
+name: GCP service degradation or misconfiguration
+category: infrastructure
+signs: timeouts, quota or capacity errors across unrelated jobs
+checks: platform logs, job durations, region, quotas, recent config
+fixes: wait, raise quota, or correct the setting; escalate to the provider

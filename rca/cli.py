@@ -15,12 +15,29 @@ def manual_signal(text: str, asset: str | None, cfg: dict) -> Signal:
 
 def connect(cfg: dict) -> list:
     from rca.connectors import build_connectors
-    return build_connectors(cfg)
+    from rca.connectors.history import with_history
+    return with_history(build_connectors(cfg), cfg)
 
 
 def detect_signals(connectors: list, cfg: dict) -> list[Signal]:
     from rca.detect import detect
     return detect(connectors, cfg)
+
+
+def revise(cfg, package_path, on_event=None):
+    """Re-investigate a sent-back package, using the reviewer's comment as a lead."""
+    import json
+    from rca import approval
+    from rca.contracts import Signal
+
+    with open(package_path, encoding="utf-8") as fh:
+        package = json.load(fh)
+    if package["approval_status"] != "sent_back":
+        raise ValueError("only a sent-back package can be revised")
+    signal = Signal(**package["signal"])
+    signal.description += (approval.FEEDBACK + package["decision"]["comment"]
+                           + f" (previous answer, to re-check: {package['incident']['why']})")
+    return diagnose(signal, connect(cfg), cfg, on_event)
 
 
 def diagnose(signal, connectors, cfg, on_event=None, max_tool_calls=30) -> Diagnosis:
@@ -30,9 +47,12 @@ def diagnose(signal, connectors, cfg, on_event=None, max_tool_calls=30) -> Diagn
     llm = build_llm(cfg)
     diagnosis = traced(investigate)(signal, connectors, llm, on_event=on_event,
                                     max_tool_calls=max_tool_calls)
+    from rca.context import add_business_context
+    add_business_context(diagnosis, signal, connectors, cfg)
     try:
         from rca import approval
-        approval.save(approval.build_package(signal, diagnosis, llm))
+        approval.publish(approval.build_package(
+            signal, diagnosis, llm, connectors, "bigquery" if cfg.get("mode") == "gcp" else "duckdb"))
     except Exception as exc:  # the diagnosis still matters if packaging fails
         print(f"warning: approval package not saved: {exc}")
     return diagnosis

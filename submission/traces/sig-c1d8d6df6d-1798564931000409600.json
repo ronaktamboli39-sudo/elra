@@ -1,0 +1,1096 @@
+{
+  "model": "gemini-flash-latest",
+  "client": "GeminiLLMClient",
+  "usage": {
+    "llm_calls": 2,
+    "input_tokens": 13520,
+    "output_tokens": 2252
+  },
+  "tool_calls": 8,
+  "signal": {
+    "id": "sig-c1d8d6df6d",
+    "detected_at": "2026-03-11T09:00:00Z",
+    "asset": "table:analytics.payment_reconciliation",
+    "metric": "unpaid_orders",
+    "observed": 15.0,
+    "expected": 5.0,
+    "description": "[severity 0.85] table:analytics.payment_reconciliation unpaid_orders rose to 15 (expected about 5) on 2026-03-08"
+  },
+  "events": [
+    {
+      "type": "step",
+      "message": "Investigating signal 'sig-c1d8d6df6d': unpaid_orders on table:analytics.payment_reconciliation",
+      "payload": {}
+    },
+    {
+      "type": "step",
+      "message": "Orienting: mapping assets, lineage and recent changes",
+      "payload": {}
+    },
+    {
+      "type": "tool_call",
+      "message": "calling upstream_health",
+      "payload": {
+        "tool": "upstream_health",
+        "args": {
+          "asset": "table:analytics.payment_reconciliation"
+        }
+      }
+    },
+    {
+      "type": "tool_result",
+      "message": "upstream_health -> ok: no row loss or rise in empty values found upstream. Measured shifts: table:analytics.payment_reconciliation unpaid_orders rose to 15 (expected about 5) on 2026-03-08",
+      "payload": {
+        "evidence_id": "E1",
+        "tool": "upstream_health",
+        "ok": true
+      }
+    },
+    {
+      "type": "tool_call",
+      "message": "calling get_lineage",
+      "payload": {
+        "tool": "get_lineage",
+        "args": {}
+      }
+    },
+    {
+      "type": "tool_result",
+      "message": "get_lineage -> ok: 32 lineage edges",
+      "payload": {
+        "evidence_id": "E2",
+        "tool": "get_lineage",
+        "ok": true
+      }
+    },
+    {
+      "type": "tool_call",
+      "message": "calling list_changes",
+      "payload": {
+        "tool": "list_changes",
+        "args": {}
+      }
+    },
+    {
+      "type": "tool_result",
+      "message": "list_changes -> ok: 3 changes",
+      "payload": {
+        "evidence_id": "E3",
+        "tool": "list_changes",
+        "ok": true
+      }
+    },
+    {
+      "type": "tool_call",
+      "message": "calling pipeline_runs",
+      "payload": {
+        "tool": "pipeline_runs",
+        "args": {}
+      }
+    },
+    {
+      "type": "tool_result",
+      "message": "pipeline_runs -> ok: 36 runs, 0 failed",
+      "payload": {
+        "evidence_id": "E4",
+        "tool": "pipeline_runs",
+        "ok": true
+      }
+    },
+    {
+      "type": "tool_call",
+      "message": "calling search_logs",
+      "payload": {
+        "tool": "search_logs",
+        "args": {
+          "severity": "ERROR"
+        }
+      }
+    },
+    {
+      "type": "tool_result",
+      "message": "search_logs -> ok: 0 log entries",
+      "payload": {
+        "evidence_id": "E5",
+        "tool": "search_logs",
+        "ok": true
+      }
+    },
+    {
+      "type": "tool_call",
+      "message": "calling api_status",
+      "payload": {
+        "tool": "api_status",
+        "args": {}
+      }
+    },
+    {
+      "type": "tool_result",
+      "message": "api_status -> ok: 144 calls, 0 failures",
+      "payload": {
+        "evidence_id": "E6",
+        "tool": "api_status",
+        "ok": true
+      }
+    },
+    {
+      "type": "tool_call",
+      "message": "calling get_diff",
+      "payload": {
+        "tool": "get_diff",
+        "args": {
+          "change_id": "chg_079491bb"
+        }
+      }
+    },
+    {
+      "type": "tool_result",
+      "message": "get_diff -> ok: diff of chg_079491bb",
+      "payload": {
+        "evidence_id": "E7",
+        "tool": "get_diff",
+        "ok": true
+      }
+    },
+    {
+      "type": "error",
+      "message": "orientation LLM call failed: gave up after 8 attempts: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h48m58.425326822s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53338s'}]}}",
+      "payload": {}
+    },
+    {
+      "type": "step",
+      "message": "Generating competing hypotheses",
+      "payload": {}
+    },
+    {
+      "type": "hypothesis",
+      "message": "[business_change] Legitimate customer behavior or payment method mix shift on 2026-03-08 (such as higher weekend usage of delayed settlement, bank transfer, or buy-now-pay-later options) caused an ordinary fluctuation in unpaid orders rather than a data pipeline fault.",
+      "payload": {
+        "hypothesis_id": "H1"
+      }
+    },
+    {
+      "type": "hypothesis",
+      "message": "[config_change] Configuration change chg_079491bb increasing request_timeout_s on pipeline:ingest_orders allowed previously timed-out pending orders to be ingested without corresponding payment records yet being captured in payment-gateway.",
+      "payload": {
+        "hypothesis_id": "H2"
+      }
+    },
+    {
+      "type": "hypothesis",
+      "message": "[upstream_source] The upstream payment processor service:payment-gateway experienced batch delivery or settlement delays beginning 2026-03-08, causing orders in table:staging.orders to temporarily lack matching transactions in table:staging.payments.",
+      "payload": {
+        "hypothesis_id": "H3"
+      }
+    },
+    {
+      "type": "hypothesis",
+      "message": "[code_change] Matching or joining logic within pipeline:build_payment_reconciliation fails to link payments to orders under specific boundary conditions, artificially inflating the unpaid_orders count in table:analytics.payment_reconciliation.",
+      "payload": {
+        "hypothesis_id": "H4"
+      }
+    },
+    {
+      "type": "tool_call",
+      "message": "calling get_schema",
+      "payload": {
+        "tool": "get_schema",
+        "args": {
+          "asset": "table:analytics.payment_reconciliation"
+        }
+      }
+    },
+    {
+      "type": "tool_result",
+      "message": "get_schema -> ok: table:analytics.payment_reconciliation has 6 columns",
+      "payload": {
+        "evidence_id": "E8",
+        "tool": "get_schema",
+        "ok": true
+      }
+    },
+    {
+      "type": "error",
+      "message": "update LLM call failed: gave up after 8 attempts: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h43m28.657434183s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.8-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53008s'}]}}",
+      "payload": {}
+    },
+    {
+      "type": "error",
+      "message": "next-action LLM call failed: gave up after 8 attempts: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h41m31.339089221s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '52891s'}]}}",
+      "payload": {}
+    },
+    {
+      "type": "step",
+      "message": "Investigation loop: LLM signalled no further discriminating evidence is needed",
+      "payload": {}
+    },
+    {
+      "type": "step",
+      "message": "Final verdict over all the evidence",
+      "payload": {}
+    },
+    {
+      "type": "error",
+      "message": "update LLM call failed: gave up after 8 attempts: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h39m35.745737653s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '52775s'}]}}",
+      "payload": {}
+    },
+    {
+      "type": "diagnosis",
+      "message": "inconclusive: Unable to determine what happened.",
+      "payload": {
+        "confidence": 0.0
+      }
+    }
+  ],
+  "diagnosis": {
+    "signal_id": "sig-c1d8d6df6d",
+    "status": "inconclusive",
+    "what": "Unable to determine what happened.",
+    "where": "table:analytics.payment_reconciliation",
+    "why": "Insufficient grounded evidence to explain why.",
+    "category": "unknown",
+    "root_change_id": null,
+    "confidence": 0.0,
+    "confidence_breakdown": {
+      "direct_evidence": 0.0,
+      "timing": 0.0,
+      "lineage_propagation": 0.0,
+      "alternatives_rejected": 0.0,
+      "independent_sources": 0.0,
+      "contradiction_penalty": 0.0
+    },
+    "evidence": [
+      {
+        "id": "E1",
+        "tool": "upstream_health",
+        "args": {
+          "asset": "table:analytics.payment_reconciliation"
+        },
+        "result": {
+          "ok": true,
+          "summary": "no row loss or rise in empty values found upstream. Measured shifts: table:analytics.payment_reconciliation unpaid_orders rose to 15 (expected about 5) on 2026-03-08",
+          "data": {
+            "findings": [],
+            "shifts": [
+              "table:analytics.payment_reconciliation unpaid_orders rose to 15 (expected about 5) on 2026-03-08"
+            ]
+          },
+          "error": null
+        },
+        "collected_at": "2026-12-29T17:09:02.331177Z"
+      },
+      {
+        "id": "E2",
+        "tool": "get_lineage",
+        "args": {},
+        "result": {
+          "ok": true,
+          "summary": "32 lineage edges",
+          "data": {
+            "edges": [
+              {
+                "from": "pipeline:build_category_sales",
+                "to": "table:analytics.category_sales"
+              },
+              {
+                "from": "pipeline:build_channel_funnel",
+                "to": "table:analytics.channel_funnel"
+              },
+              {
+                "from": "pipeline:build_daily_revenue",
+                "to": "table:analytics.daily_revenue"
+              },
+              {
+                "from": "pipeline:build_payment_reconciliation",
+                "to": "table:analytics.payment_reconciliation"
+              },
+              {
+                "from": "pipeline:ingest_fx_rates",
+                "to": "table:raw.fx_rates"
+              },
+              {
+                "from": "pipeline:ingest_orders",
+                "to": "table:raw.order_items"
+              },
+              {
+                "from": "pipeline:ingest_orders",
+                "to": "table:raw.orders"
+              },
+              {
+                "from": "pipeline:ingest_payments",
+                "to": "table:raw.payments"
+              },
+              {
+                "from": "pipeline:ingest_products",
+                "to": "table:raw.products"
+              },
+              {
+                "from": "pipeline:ingest_web_sessions",
+                "to": "table:raw.web_sessions"
+              },
+              {
+                "from": "pipeline:transform_staging_order_items",
+                "to": "table:staging.order_items"
+              },
+              {
+                "from": "pipeline:transform_staging_orders",
+                "to": "table:staging.orders"
+              },
+              {
+                "from": "pipeline:transform_staging_payments",
+                "to": "table:staging.payments"
+              },
+              {
+                "from": "service:fx-provider",
+                "to": "pipeline:ingest_fx_rates"
+              },
+              {
+                "from": "service:payment-gateway",
+                "to": "pipeline:ingest_payments"
+              },
+              {
+                "from": "service:shop-api",
+                "to": "pipeline:ingest_orders"
+              },
+              {
+                "from": "service:shop-api",
+                "to": "pipeline:ingest_products"
+              },
+              {
+                "from": "service:web-analytics",
+                "to": "pipeline:ingest_web_sessions"
+              },
+              {
+                "from": "table:raw.fx_rates",
+                "to": "pipeline:transform_staging_order_items"
+              },
+              {
+                "from": "table:raw.fx_rates",
+                "to": "pipeline:transform_staging_orders"
+              },
+              {
+                "from": "table:raw.fx_rates",
+                "to": "pipeline:transform_staging_payments"
+              },
+              {
+                "from": "table:raw.order_items",
+                "to": "pipeline:transform_staging_order_items"
+              },
+              {
+                "from": "table:raw.orders",
+                "to": "pipeline:transform_staging_orders"
+              },
+              {
+                "from": "table:raw.payments",
+                "to": "pipeline:transform_staging_payments"
+              },
+              {
+                "from": "table:raw.products",
+                "to": "pipeline:build_category_sales"
+              },
+              {
+                "from": "table:raw.web_sessions",
+                "to": "pipeline:build_channel_funnel"
+              },
+              {
+                "from": "table:staging.order_items",
+                "to": "pipeline:build_category_sales"
+              },
+              {
+                "from": "table:staging.orders",
+                "to": "pipeline:build_channel_funnel"
+              },
+              {
+                "from": "table:staging.orders",
+                "to": "pipeline:build_daily_revenue"
+              },
+              {
+                "from": "table:staging.orders",
+                "to": "pipeline:build_payment_reconciliation"
+              },
+              {
+                "from": "table:staging.orders",
+                "to": "pipeline:transform_staging_order_items"
+              },
+              {
+                "from": "table:staging.payments",
+                "to": "pipeline:build_payment_reconciliation"
+              }
+            ]
+          },
+          "error": null
+        },
+        "collected_at": "2026-12-29T17:09:02.347256Z"
+      },
+      {
+        "id": "E3",
+        "tool": "list_changes",
+        "args": {},
+        "result": {
+          "ok": true,
+          "summary": "3 changes",
+          "data": {
+            "changes": [
+              {
+                "change_id": "chg_ef6c3603",
+                "timestamp": "2026-03-10T15:44:00Z",
+                "type": "commit",
+                "author": "omar",
+                "summary": "docs: link runbook",
+                "assets": [],
+                "files": [
+                  "README.md"
+                ]
+              },
+              {
+                "change_id": "chg_079491bb",
+                "timestamp": "2026-03-08T10:18:00Z",
+                "type": "config",
+                "author": "priya",
+                "summary": "increase source request timeout",
+                "assets": [
+                  "pipeline:ingest_orders"
+                ],
+                "files": [
+                  "config/ingest_orders.yaml"
+                ]
+              },
+              {
+                "change_id": "chg_a43da615",
+                "timestamp": "2026-03-05T15:40:00Z",
+                "type": "commit",
+                "author": "lena",
+                "summary": "dashboard: add AOV panel",
+                "assets": [],
+                "files": [
+                  "dashboards/exec_overview.json"
+                ]
+              }
+            ],
+            "truncated": false
+          },
+          "error": null
+        },
+        "collected_at": "2026-12-29T17:09:02.350438Z"
+      },
+      {
+        "id": "E4",
+        "tool": "pipeline_runs",
+        "args": {},
+        "result": {
+          "ok": true,
+          "summary": "36 runs, 0 failed",
+          "data": {
+            "runs": [
+              {
+                "run_id": "run_8c65e42c2a",
+                "pipeline": "build_channel_funnel",
+                "status": "success",
+                "started_at": "2026-03-11T03:15:08Z",
+                "ended_at": "2026-03-11T03:19:07Z",
+                "rows_read": 280,
+                "rows_written": 4,
+                "error": null,
+                "inputs": [
+                  "table:staging.orders",
+                  "table:raw.web_sessions"
+                ],
+                "outputs": [
+                  "table:analytics.channel_funnel"
+                ]
+              },
+              {
+                "run_id": "run_069e5a6ee2",
+                "pipeline": "build_payment_reconciliation",
+                "status": "success",
+                "started_at": "2026-03-11T03:10:06Z",
+                "ended_at": "2026-03-11T03:10:56Z",
+                "rows_read": 280,
+                "rows_written": 1,
+                "error": null,
+                "inputs": [
+                  "table:staging.orders",
+                  "table:staging.payments"
+                ],
+                "outputs": [
+                  "table:analytics.payment_reconciliation"
+                ]
+              },
+              {
+                "run_id": "run_1ef6c6907f",
+                "pipeline": "build_category_sales",
+                "status": "success",
+                "started_at": "2026-03-11T03:05:24Z",
+                "ended_at": "2026-03-11T03:09:25Z",
+                "rows_read": 415,
+                "rows_written": 4,
+                "error": null,
+                "inputs": [
+                  "table:staging.order_items",
+                  "table:raw.products"
+                ],
+                "outputs": [
+                  "table:analytics.category_sales"
+                ]
+              },
+              {
+                "run_id": "run_6a9b1ccb98",
+                "pipeline": "build_daily_revenue",
+                "status": "success",
+                "started_at": "2026-03-11T03:00:48Z",
+                "ended_at": "2026-03-11T03:02:28Z",
+                "rows_read": 280,
+                "rows_written": 4,
+                "error": null,
+                "inputs": [
+                  "table:staging.orders"
+                ],
+                "outputs": [
+                  "table:analytics.daily_revenue"
+                ]
+              },
+              {
+                "run_id": "run_0e7d19c442",
+                "pipeline": "transform_staging_payments",
+                "status": "success",
+                "started_at": "2026-03-11T02:15:47Z",
+                "ended_at": "2026-03-11T02:17:37Z",
+                "rows_read": 280,
+                "rows_written": 277,
+                "error": null,
+                "inputs": [
+                  "table:raw.payments",
+                  "table:raw.fx_rates"
+                ],
+                "outputs": [
+                  "table:staging.payments"
+                ]
+              },
+              {
+                "run_id": "run_7c1c1ab545",
+                "pipeline": "transform_staging_order_items",
+                "status": "success",
+                "started_at": "2026-03-11T02:10:37Z",
+                "ended_at": "2026-03-11T02:11:26Z",
+                "rows_read": 453,
+                "rows_written": 415,
+                "error": null,
+                "inputs": [
+                  "table:raw.order_items",
+                  "table:staging.orders",
+                  "table:raw.fx_rates"
+                ],
+                "outputs": [
+                  "table:staging.order_items"
+                ]
+              },
+              {
+                "run_id": "run_5e5e126ceb",
+                "pipeline": "transform_staging_orders",
+                "status": "success",
+                "started_at": "2026-03-11T02:00:08Z",
+                "ended_at": "2026-03-11T02:03:02Z",
+                "rows_read": 302,
+                "rows_written": 280,
+                "error": null,
+                "inputs": [
+                  "table:raw.orders",
+                  "table:raw.fx_rates"
+                ],
+                "outputs": [
+                  "table:staging.orders"
+                ]
+              },
+              {
+                "run_id": "run_cfe19d70b5",
+                "pipeline": "ingest_payments",
+                "status": "success",
+                "started_at": "2026-03-11T01:15:06Z",
+                "ended_at": "2026-03-11T01:17:19Z",
+                "rows_read": 280,
+                "rows_written": 280,
+                "error": null,
+                "inputs": [
+                  "service:payment-gateway"
+                ],
+                "outputs": [
+                  "table:raw.payments"
+                ]
+              },
+              {
+                "run_id": "run_b11e5901d3",
+                "pipeline": "ingest_orders",
+                "status": "success",
+                "started_at": "2026-03-11T01:00:23Z",
+                "ended_at": "2026-03-11T01:03:28Z",
+                "rows_read": 302,
+                "rows_written": 302,
+                "error": null,
+                "inputs": [
+                  "service:shop-api"
+                ],
+                "outputs": [
+                  "table:raw.orders",
+                  "table:raw.order_items"
+                ]
+              },
+              {
+                "run_id": "run_c41e91fb88",
+                "pipeline": "ingest_web_sessions",
+                "status": "success",
+                "started_at": "2026-03-11T00:30:40Z",
+                "ended_at": "2026-03-11T00:32:50Z",
+                "rows_read": 4,
+                "rows_written": 4,
+                "error": null,
+                "inputs": [
+                  "service:web-analytics"
+                ],
+                "outputs": [
+                  "table:raw.web_sessions"
+                ]
+              },
+              {
+                "run_id": "run_74fea56ec6",
+                "pipeline": "ingest_products",
+                "status": "success",
+                "started_at": "2026-03-11T00:20:18Z",
+                "ended_at": "2026-03-11T00:22:28Z",
+                "rows_read": 160,
+                "rows_written": 160,
+                "error": null,
+                "inputs": [
+                  "service:shop-api"
+                ],
+                "outputs": [
+                  "table:raw.products"
+                ]
+              },
+              {
+                "run_id": "run_448fd39935",
+                "pipeline": "ingest_fx_rates",
+                "status": "success",
+                "started_at": "2026-03-11T00:15:01Z",
+                "ended_at": "2026-03-11T00:16:50Z",
+                "rows_read": 4,
+                "rows_written": 4,
+                "error": null,
+                "inputs": [
+                  "service:fx-provider"
+                ],
+                "outputs": [
+                  "table:raw.fx_rates"
+                ]
+              },
+              {
+                "run_id": "run_5290f9bc2c",
+                "pipeline": "build_channel_funnel",
+                "status": "success",
+                "started_at": "2026-03-10T03:15:11Z",
+                "ended_at": "2026-03-10T03:17:01Z",
+                "rows_read": 287,
+                "rows_written": 4,
+                "error": null,
+                "inputs": [
+                  "table:staging.orders",
+                  "table:raw.web_sessions"
+                ],
+                "outputs": [
+                  "table:analytics.channel_funnel"
+                ]
+              },
+              {
+                "run_id": "run_24c8c75f74",
+                "pipeline": "build_payment_reconciliation",
+                "status": "success",
+                "started_at": "2026-03-10T03:10:22Z",
+                "ended_at": "2026-03-10T03:14:04Z",
+                "rows_read": 287,
+                "rows_written": 1,
+                "error": null,
+                "inputs": [
+                  "table:staging.orders",
+                  "table:staging.payments"
+                ],
+                "outputs": [
+                  "table:analytics.payment_reconciliation"
+                ]
+              },
+              {
+                "run_id": "run_fcf52767ff",
+                "pipeline": "build_category_sales",
+                "status": "success",
+                "started_at": "2026-03-10T03:05:49Z",
+                "ended_at": "2026-03-10T03:08:31Z",
+                "rows_read": 429,
+                "rows_written": 4,
+                "error": null,
+                "inputs": [
+                  "table:staging.order_items",
+                  "table:raw.products"
+                ],
+                "outputs": [
+                  "table:analytics.category_sales"
+                ]
+              },
+              {
+                "run_id": "run_99119ad982",
+                "pipeline": "build_daily_revenue",
+                "status": "success",
+                "started_at": "2026-03-10T03:00:01Z",
+                "ended_at": "2026-03-10T03:04:09Z",
+                "rows_read": 287,
+                "rows_written": 4,
+                "error": null,
+                "inputs": [
+                  "table:staging.orders"
+                ],
+                "outputs": [
+                  "table:analytics.daily_revenue"
+                ]
+              },
+              {
+                "run_id": "run_2cb899a6e2",
+                "pipeline": "transform_staging_payments",
+                "status": "success",
+                "started_at": "2026-03-10T02:15:47Z",
+                "ended_at": "2026-03-10T02:19:22Z",
+                "rows_read": 287,
+                "rows_written": 283,
+                "error": null,
+                "inputs": [
+                  "table:raw.payments",
+                  "table:raw.fx_rates"
+                ],
+                "outputs": [
+                  "table:staging.payments"
+                ]
+              },
+              {
+                "run_id": "run_dfa5a32931",
+                "pipeline": "transform_staging_order_items",
+                "status": "success",
+                "started_at": "2026-03-10T02:10:24Z",
+                "ended_at": "2026-03-10T02:14:53Z",
+                "rows_read": 460,
+                "rows_written": 429,
+                "error": null,
+                "inputs": [
+                  "table:raw.order_items",
+                  "table:staging.orders",
+                  "table:raw.fx_rates"
+                ],
+                "outputs": [
+                  "table:staging.order_items"
+                ]
+              },
+              {
+                "run_id": "run_9c5ace1ee1",
+                "pipeline": "transform_staging_orders",
+                "status": "success",
+                "started_at": "2026-03-10T02:00:33Z",
+                "ended_at": "2026-03-10T02:01:13Z",
+                "rows_read": 307,
+                "rows_written": 287,
+                "error": null,
+                "inputs": [
+                  "table:raw.orders",
+                  "table:raw.fx_rates"
+                ],
+                "outputs": [
+                  "table:staging.orders"
+                ]
+              }
+            ],
+            "truncated": false,
+            "_omitted_entries": 17
+          },
+          "error": null
+        },
+        "collected_at": "2026-12-29T17:09:02.385477Z"
+      },
+      {
+        "id": "E5",
+        "tool": "search_logs",
+        "args": {
+          "severity": "ERROR"
+        },
+        "result": {
+          "ok": true,
+          "summary": "0 log entries",
+          "data": {
+            "entries": [],
+            "counts": [],
+            "full_windows": 1,
+            "truncated": false
+          },
+          "error": null
+        },
+        "collected_at": "2026-12-29T17:09:02.421296Z"
+      },
+      {
+        "id": "E6",
+        "tool": "api_status",
+        "args": {},
+        "result": {
+          "ok": true,
+          "summary": "144 calls, 0 failures",
+          "data": {
+            "summary": [
+              {
+                "service": "fx-provider",
+                "endpoint": "GET /v1/rates",
+                "window": 0,
+                "total": 23,
+                "failures": 0,
+                "probe": false
+              },
+              {
+                "service": "fx-provider",
+                "endpoint": "GET /v1/rates",
+                "window": 1,
+                "total": 1,
+                "failures": 0,
+                "probe": false
+              },
+              {
+                "service": "object-storage",
+                "endpoint": "PUT /upload",
+                "window": 0,
+                "total": 23,
+                "failures": 0,
+                "probe": false
+              },
+              {
+                "service": "object-storage",
+                "endpoint": "PUT /upload",
+                "window": 1,
+                "total": 1,
+                "failures": 0,
+                "probe": false
+              },
+              {
+                "service": "payment-gateway",
+                "endpoint": "GET /v1/transactions",
+                "window": 0,
+                "total": 23,
+                "failures": 0,
+                "probe": false
+              },
+              {
+                "service": "payment-gateway",
+                "endpoint": "GET /v1/transactions",
+                "window": 1,
+                "total": 1,
+                "failures": 0,
+                "probe": false
+              },
+              {
+                "service": "shop-api",
+                "endpoint": "GET /v1/orders",
+                "window": 0,
+                "total": 23,
+                "failures": 0,
+                "probe": false
+              },
+              {
+                "service": "shop-api",
+                "endpoint": "GET /v1/orders",
+                "window": 1,
+                "total": 1,
+                "failures": 0,
+                "probe": false
+              },
+              {
+                "service": "warehouse-api",
+                "endpoint": "POST /query",
+                "window": 0,
+                "total": 23,
+                "failures": 0,
+                "probe": false
+              },
+              {
+                "service": "warehouse-api",
+                "endpoint": "POST /query",
+                "window": 1,
+                "total": 1,
+                "failures": 0,
+                "probe": false
+              },
+              {
+                "service": "web-analytics",
+                "endpoint": "GET /v1/report",
+                "window": 0,
+                "total": 23,
+                "failures": 0,
+                "probe": false
+              },
+              {
+                "service": "web-analytics",
+                "endpoint": "GET /v1/report",
+                "window": 1,
+                "total": 1,
+                "failures": 0,
+                "probe": false
+              }
+            ],
+            "recent_failures": []
+          },
+          "error": null
+        },
+        "collected_at": "2026-12-29T17:09:02.523925Z"
+      },
+      {
+        "id": "E7",
+        "tool": "get_diff",
+        "args": {
+          "change_id": "chg_079491bb"
+        },
+        "result": {
+          "ok": true,
+          "summary": "diff of chg_079491bb",
+          "data": {
+            "change_id": "chg_079491bb",
+            "timestamp": "2026-03-08T10:18:00Z",
+            "type": "config",
+            "author": "priya",
+            "summary": "increase source request timeout",
+            "assets": [
+              "pipeline:ingest_orders"
+            ],
+            "files": [
+              "config/ingest_orders.yaml"
+            ],
+            "diff": "--- a/config/ingest_orders.yaml\n+++ b/config/ingest_orders.yaml\n@@ -2,4 +2,4 @@\n endpoint: /v1/orders\n max_rows_per_run: 5000\n-request_timeout_s: 60\n+request_timeout_s: 90\n log_level: INFO",
+            "truncated": false
+          },
+          "error": null
+        },
+        "collected_at": "2026-12-29T17:09:02.536307Z"
+      },
+      {
+        "id": "E8",
+        "tool": "get_schema",
+        "args": {
+          "asset": "table:analytics.payment_reconciliation"
+        },
+        "result": {
+          "ok": true,
+          "summary": "table:analytics.payment_reconciliation has 6 columns",
+          "data": {
+            "asset": "table:analytics.payment_reconciliation",
+            "columns": [
+              {
+                "name": "order_date",
+                "type": "DATE",
+                "nullable": true
+              },
+              {
+                "name": "orders",
+                "type": "BIGINT",
+                "nullable": true
+              },
+              {
+                "name": "ordered_usd",
+                "type": "DOUBLE",
+                "nullable": true
+              },
+              {
+                "name": "paid_usd",
+                "type": "DOUBLE",
+                "nullable": true
+              },
+              {
+                "name": "unpaid_orders",
+                "type": "BIGINT",
+                "nullable": true
+              },
+              {
+                "name": "paid_ratio",
+                "type": "DOUBLE",
+                "nullable": true
+              }
+            ],
+            "time_column": "order_date"
+          },
+          "error": null
+        },
+        "collected_at": "2026-12-29T17:14:31.587369Z"
+      }
+    ],
+    "hypotheses": [
+      {
+        "id": "H1",
+        "category": "business_change",
+        "statement": "Legitimate customer behavior or payment method mix shift on 2026-03-08 (such as higher weekend usage of delayed settlement, bank transfer, or buy-now-pay-later options) caused an ordinary fluctuation in unpaid orders rather than a data pipeline fault.",
+        "suspected_asset": "table:analytics.payment_reconciliation",
+        "supporting": [],
+        "contradicting": [],
+        "status": "untested"
+      },
+      {
+        "id": "H2",
+        "category": "config_change",
+        "statement": "Configuration change chg_079491bb increasing request_timeout_s on pipeline:ingest_orders allowed previously timed-out pending orders to be ingested without corresponding payment records yet being captured in payment-gateway.",
+        "suspected_asset": "pipeline:ingest_orders",
+        "supporting": [],
+        "contradicting": [],
+        "status": "untested"
+      },
+      {
+        "id": "H3",
+        "category": "upstream_source",
+        "statement": "The upstream payment processor service:payment-gateway experienced batch delivery or settlement delays beginning 2026-03-08, causing orders in table:staging.orders to temporarily lack matching transactions in table:staging.payments.",
+        "suspected_asset": "service:payment-gateway",
+        "supporting": [],
+        "contradicting": [],
+        "status": "untested"
+      },
+      {
+        "id": "H4",
+        "category": "code_change",
+        "statement": "Matching or joining logic within pipeline:build_payment_reconciliation fails to link payments to orders under specific boundary conditions, artificially inflating the unpaid_orders count in table:analytics.payment_reconciliation.",
+        "suspected_asset": "pipeline:build_payment_reconciliation",
+        "supporting": [],
+        "contradicting": [],
+        "status": "untested"
+      }
+    ],
+    "suggested_fix": "Gather more evidence before attempting a fix.",
+    "missing_information": [
+      "Hypothesis H1 (business_change: Legitimate customer behavior or payment method mix shift on 2026-03-08 (such as higher weekend usage of delayed settlement, bank transfer, or buy-now-pay-later options) caused an ordinary fluctuation in unpaid orders rather than a data pipeline fault.) was never tested.",
+      "Hypothesis H2 (config_change: Configuration change chg_079491bb increasing request_timeout_s on pipeline:ingest_orders allowed previously timed-out pending orders to be ingested without corresponding payment records yet being captured in payment-gateway.) was never tested.",
+      "Hypothesis H3 (upstream_source: The upstream payment processor service:payment-gateway experienced batch delivery or settlement delays beginning 2026-03-08, causing orders in table:staging.orders to temporarily lack matching transactions in table:staging.payments.) was never tested.",
+      "Hypothesis H4 (code_change: Matching or joining logic within pipeline:build_payment_reconciliation fails to link payments to orders under specific boundary conditions, artificially inflating the unpaid_orders count in table:analytics.payment_reconciliation.) was never tested.",
+      "No hypothesis could be distinguished as most likely with the available evidence.",
+      "5 model call(s) failed, so this result may be incomplete: LLMRateLimitedError: gave up after 8 attempts: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current u"
+    ],
+    "tool_calls": 8,
+    "duration_seconds": 790.2805728000021,
+    "severity": "high",
+    "severity_reason": "200% deviation; 0 downstream table(s) exposed",
+    "causal_chain": [],
+    "timeline": [
+      {
+        "time": "2026-03-05T15:40:00Z",
+        "event": "commit chg_a43da615: dashboard: add AOV panel",
+        "evidence_id": "E3"
+      },
+      {
+        "time": "2026-03-08T10:18:00Z",
+        "event": "config chg_079491bb: increase source request timeout",
+        "evidence_id": "E3"
+      },
+      {
+        "time": "2026-03-10T15:44:00Z",
+        "event": "commit chg_ef6c3603: docs: link runbook",
+        "evidence_id": "E3"
+      },
+      {
+        "time": "2026-03-11T09:00:00Z",
+        "event": "signal detected: [severity 0.85] table:analytics.payment_reconciliation unpaid_orders rose to 15 (expected about 5) on 2026-03-08",
+        "evidence_id": ""
+      }
+    ]
+  }
+}

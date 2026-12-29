@@ -115,7 +115,7 @@ class LLMClient(Protocol):
 
 def load_config(path: str | Path) -> dict:
     path = Path(path).resolve()
-    cfg = yaml.safe_load(path.read_text()) or {}
+    cfg = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     local = cfg.get("local")
     if local and "world_dir" in local:
         local["world_dir"] = str((path.parent / local["world_dir"]).resolve())

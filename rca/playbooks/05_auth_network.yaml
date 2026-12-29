@@ -1,0 +1,5 @@
+name: Authentication, permissions, connectivity
+category: permission_auth
+signs: denied or refused requests, or silently filtered rows
+checks: IAM and policy changes, credential expiry, which principal failed
+fixes: least-privilege permission change by an owner

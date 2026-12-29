@@ -21,6 +21,7 @@ Tool-call budget: `max_tool_calls` is a hard ceiling on connector calls
 from __future__ import annotations
 
 import json
+import os
 import time
 from datetime import datetime, timezone
 from typing import Any, Callable
@@ -37,14 +38,32 @@ from ..contracts import (
     ToolResult,
     ToolSpec,
 )
-from . import schemas
+from . import playbooks, schemas
 from .report import build_timeline, grounded_chain, severity_of
+from .verify import candidate_changes, check_change
 from .confidence import INCONCLUSIVE_THRESHOLD, compute_confidence, filter_valid_ids, pick_leading, timing_violated
 
 MAX_TOOL_RESULT_CHARS = 6000
 MAX_INITIAL_ORIENT_CALLS = 5
 
 OnEvent = Callable[[AgentEvent], None]
+
+
+class _Watched:
+    """Counts model successes and failures so an outage cannot pass as a diagnosis."""
+
+    def __init__(self, llm):
+        self.llm, self.ok, self.failed, self.last_error = llm, 0, 0, ""
+
+    def complete_json(self, system, user, schema):
+        try:
+            reply = self.llm.complete_json(system, user, schema)
+        except Exception as exc:
+            self.failed += 1
+            self.last_error = f"{type(exc).__name__}: {exc}"[:300]
+            raise
+        self.ok += 1
+        return reply
 
 
 def investigate(
@@ -54,13 +73,17 @@ def investigate(
     on_event: OnEvent | None = None,
     max_tool_calls: int = 30,
 ) -> Diagnosis:
+    llm = _Watched(llm)
+    global MAX_TOOL_RESULT_CHARS
+    MAX_TOOL_RESULT_CHARS = int(os.environ.get("RCA_EVIDENCE_CHARS") or 6000)
+    max_tool_calls = min(max_tool_calls, int(os.environ.get("RCA_MAX_TOOL_CALLS") or max_tool_calls))
     start = time.monotonic()
     emit = _Emitter(on_event)
     tool_index = _build_tool_index(connectors)
 
     evidence: list[Evidence] = []
     evidence_by_id: dict[str, Evidence] = {}
-    budget = _Budget(max_tool_calls)
+    budget = _Budget(max_tool_calls, int(os.environ.get("RCA_MAX_SECONDS") or 900))
 
     emit.step(f"Investigating signal {signal.id!r}: {signal.metric} on {signal.asset}")
 
@@ -104,6 +127,28 @@ def investigate(
     category = leading.category if leading is not None else Category.UNKNOWN
     where = leading.suspected_asset if leading is not None else signal.asset
 
+    if llm.failed and not llm.ok:
+        raise RuntimeError(f"The language model never answered. Check the API key, model name and rate limit. "
+                           f"{llm.last_error}")
+    unexplained = [x["finding"] for e in evidence if e.tool == "upstream_health" and e.result.ok
+                   for x in (e.result.data or {}).get("findings", [])]
+    overruled = bool(unexplained) and (status == "no_incident" or category == Category.BUSINESS_CHANGE)
+    if overruled:  # data being lost upstream cannot be a harmless or real-world change
+        status, category, confidence = "inconclusive", Category.UNKNOWN, min(confidence, 0.4)
+    confidence = min(confidence, 0.95)  # an uncalibrated score never claims certainty
+    rejected_cause, doubts = [], []
+    blamed = final.get("root_change_id")
+    if blamed and status != "inconclusive":
+        rejected_cause, rivals, diff_read = check_change(signal, evidence, blamed, category == Category.BUSINESS_CHANGE)
+        if rejected_cause:
+            doubts.append(f"Change {blamed} cannot be the cause: {'; '.join(rejected_cause)}.")
+            status, category, confidence = "inconclusive", Category.UNKNOWN, min(confidence, 0.4)
+        elif not diff_read:
+            doubts.append(f"The diff of {blamed} was never read.")
+            confidence = min(confidence, 0.6)
+        if rivals and not rejected_cause:
+            doubts.append(f"Timing and scope also fit: {', '.join(rivals[:4])}. Only the content of the diff separates them.")
+            confidence = min(confidence, 0.8 if len(rivals) == 1 else 0.7)
     severity, severity_reason = severity_of(signal, status, where, evidence)
     diagnosis = Diagnosis(
         severity=severity,
@@ -128,6 +173,20 @@ def investigate(
         tool_calls=budget.used,
         duration_seconds=time.monotonic() - start,
     )
+    if overruled:
+        note = "; ".join(unexplained[:4])
+        diagnosis.why = f"Not established. These upstream anomalies are unexplained: {note}"
+        diagnosis.suggested_fix = "Do not close this signal. Find why the upstream data changed."
+        diagnosis.causal_chain = []
+        diagnosis.missing_information.append(f"An explanation for: {note}")
+    diagnosis.missing_information += doubts
+    if rejected_cause:
+        diagnosis.why = f"Not established. {doubts[0]}"
+        diagnosis.root_change_id, diagnosis.causal_chain = None, []
+        diagnosis.suggested_fix = "Do not act on this signal yet; the proposed cause failed verification."
+    if llm.failed:
+        diagnosis.missing_information.append(
+            f"{llm.failed} model call(s) failed, so this result may be incomplete: {llm.last_error}")
     emit.diagnosis(diagnosis)
     return diagnosis
 
@@ -175,13 +234,14 @@ class _Emitter:
 
 
 class _Budget:
-    def __init__(self, max_tool_calls: int):
+    def __init__(self, max_tool_calls: int, max_seconds: int = 900):
+        self.deadline = time.monotonic() + max_seconds
         self.max_tool_calls = max_tool_calls
         self.used = 0
 
     @property
     def exhausted(self) -> bool:
-        return self.used >= self.max_tool_calls
+        return self.used >= self.max_tool_calls or time.monotonic() >= self.deadline
 
     def consume(self) -> bool:
         if self.exhausted:
@@ -358,6 +418,12 @@ Categories (name the root cause, not its knock-on effect):
 Asset ids are table:<dataset>.<name>, pipeline:<name> or service:<name>. A
 hypothesis's suspected_asset is where the fault ORIGINATES, not where it shows.
 
+upstream_health findings are facts that the answer must explain: find the recorded \
+change or failure behind them (read its diff) before considering a business change.
+The diffs already collected belong to the changes that fit the timing and scope. Compare each one with the \
+upstream_health findings and measured shifts, and pick a change only if its content would produce them.
+If a query fails, read the schema and run it again. A claim about one segment (a channel, a country) needs a \
+result that is broken down by that segment.
 When a hypothesis blames a recorded change, put its change_id in the statement.
 Mark a hypothesis confirmed only when evidence shows its mechanism, and reject
 the rivals the evidence rules out.
@@ -389,6 +455,9 @@ def _evidence_text(evidence: list[Evidence]) -> str:
             f"summary={e.result.summary!r} error={e.result.error!r} data={payload}"
         )
     return "\n".join(lines)
+
+
+_SYSTEM_PREAMBLE += "\n" + playbooks.as_text()
 
 
 def _hypotheses_text(hypotheses: list[Hypothesis]) -> str:
@@ -425,10 +494,15 @@ def _orient(
 
     # Always look at these first (when a connector offers them): lineage, changes,
     # runs and dependencies are needed whatever the fault turns out to be.
-    for tool, args in (("get_lineage", {}), ("list_changes", {}), ("pipeline_runs", {}),
+    for tool, args in (("upstream_health", {"asset": signal.asset}), ("search_past_incidents", {}), ("get_lineage", {}), ("list_changes", {}), ("pipeline_runs", {}),
                        ("search_logs", {"severity": "ERROR"}), ("api_status", {})):
         if tool in tool_index and not budget.exhausted:
             _execute_tool_call(tool, args, tool_index, evidence, evidence_by_id, emit, budget)
+
+    if "get_diff" in tool_index:
+        for change_id in candidate_changes(signal, evidence):
+            if not budget.exhausted:
+                _execute_tool_call("get_diff", {"change_id": change_id}, tool_index, evidence, evidence_by_id, emit, budget)
 
     system = _SYSTEM_PREAMBLE
     user = (

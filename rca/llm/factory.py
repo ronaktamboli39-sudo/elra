@@ -16,7 +16,7 @@ def build_llm(config: dict):
     config["llm"]["api_key"], mainly useful for tests).
     """
     llm_cfg = (config or {}).get("llm") or {}
-    provider = (llm_cfg.get("provider") or os.environ.get("LLM_PROVIDER") or "mock").lower()
+    provider = (os.environ.get("LLM_PROVIDER") or llm_cfg.get("provider") or "mock").lower()
     model = llm_cfg.get("model") or os.environ.get("LLM_MODEL") or None
 
     if provider == "mock":
@@ -33,5 +33,13 @@ def build_llm(config: dict):
 
         api_key = llm_cfg.get("api_key") or os.environ.get("ANTHROPIC_API_KEY")
         return AnthropicLLMClient(api_key=api_key, model=model)
+
+    if provider == "ollama":
+        from .ollama_client import OllamaLLMClient
+
+        # Local models are slower and have smaller context windows than hosted ones.
+        for name, value in (("RCA_MAX_TOOL_CALLS", "18"), ("RCA_EVIDENCE_CHARS", "2000"), ("RCA_MAX_SECONDS", "1800")):
+            os.environ.setdefault(name, value)
+        return OllamaLLMClient(model=model)
 
     raise LLMConfigError(f"unknown llm provider: {provider!r} (expected gemini, anthropic, or mock)")

@@ -41,7 +41,7 @@ else:
     asset = st.text_input("Asset (optional)", placeholder="table:analytics.daily_revenue")
 
 if st.button("Investigate", type="primary", disabled=not (picked or text.strip())):
-    S.events, S.result = [], None
+    S.events, S.result, failure = [], None, None
     with st.status("Investigating", expanded=True) as status:
         def on_event(e):
             S.events.append(f"{e.type}: {e.message}")
@@ -50,10 +50,13 @@ if st.button("Investigate", type="primary", disabled=not (picked or text.strip()
             cfg = load_config(path)
             signal = picked or cli.manual_signal(text, asset, cfg)
             S.result = cli.diagnose(signal, cli.connect(cfg), cfg, on_event)
+            S.cfg = cfg
             status.update(label="Investigation finished", state="complete", expanded=False)
         except Exception as exc:
             status.update(label="Investigation failed", state="error")
-            st.error(str(exc))
+            failure = str(exc)
+    if failure:
+        st.error(failure)
 elif S.get("events"):
     with st.expander("Investigation timeline"):
         st.text("\n".join(S.events))
@@ -103,14 +106,27 @@ if d:
     folder = Path(os.environ.get("RCA_APPROVAL_DIR", "approvals"))
     package = folder / f"AP-{d.signal_id}.json"
     if package.is_file():
-        st.text(approval.to_markdown(json.loads(package.read_text(encoding="utf-8"))))
-        reviewer = st.text_input("Reviewer name")
-        comment = st.text_input("Comment")
-        for column, (label, choice) in zip(st.columns(3), (("Approve", "approve"), ("Reject", "reject"),
-                                                           ("Send back", "send_back"))):
-            if column.button(label, disabled=not reviewer.strip()):
-                approval.decide(package, choice, reviewer, comment)
-                st.rerun()
-        st.caption("Recording a decision changes only the package file; the agent never applies a fix.")
+        current = json.loads(package.read_text(encoding="utf-8"))
+        st.text(approval.to_markdown(current).replace("<details><summary>Full detail and evidence</summary>", "").replace("</details>", ""))
+        state = current["approval_status"]
+        st.subheader(state.replace("_", " "))
+        if state == "pending_human_approval":
+            reviewer = st.text_input("Reviewer name")
+            comment = st.text_input("Comment (required to send back)")
+            for column, (label, choice) in zip(st.columns(3), (("Approve", "approve"), ("Reject", "reject"),
+                                                               ("Send back", "send_back"))):
+                off = not reviewer.strip() or (choice == "send_back" and not comment.strip())
+                if column.button(label, disabled=off):
+                    approval.decide(package, choice, reviewer, comment)
+                    st.rerun()
+        elif state == "sent_back" and st.button("Re-investigate with this feedback"):
+            with st.spinner("Investigating again"):
+                try:
+                    S.result = cli.revise(S.cfg, package)
+                except Exception as exc:
+                    st.error(str(exc))
+                    st.stop()
+            st.rerun()
+        st.caption("The agent stops here. It never applies a fix.")
     else:
         st.write("No approval package was saved.")

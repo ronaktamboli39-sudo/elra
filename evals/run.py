@@ -217,7 +217,7 @@ def main(argv: list[str] | None = None, deps: Deps | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m evals.run")
     parser.add_argument("--split", required=True, choices=["dev", "holdout"])
     parser.add_argument("--seeds", type=int, default=3)
-    parser.add_argument("--llm-provider", choices=["gemini", "anthropic", "mock"])
+    parser.add_argument("--llm-provider", choices=["gemini", "anthropic", "ollama", "mock"])
     parser.add_argument("--model")
     parser.add_argument("--only", help="comma-separated scenario ids, e.g. d_02,d_05")
     parser.add_argument("--out", type=Path, default=Path("evals/results"))

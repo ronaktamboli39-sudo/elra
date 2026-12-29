@@ -1,0 +1,5 @@
+name: Infrastructure or configuration changes
+category: config_change
+signs: behaviour changes right after a deploy or setting edit
+checks: change history against onset time, config diff, environment
+fixes: revert or correct the setting

@@ -20,4 +20,6 @@ def build_connectors(config: dict) -> list:
 
 def connectors_for(backend, config: dict) -> list:
     now = parse_time(config.get("now"))
-    return [WarehouseConnector(backend, now), OpsConnector(backend, now), ChangesConnector(backend, now)]
+    from .health import HealthConnector
+    base = [WarehouseConnector(backend, now), OpsConnector(backend, now), ChangesConnector(backend, now)]
+    return [*base, HealthConnector(base)]

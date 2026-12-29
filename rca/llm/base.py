@@ -10,6 +10,7 @@ adapters cannot drift apart.
 from __future__ import annotations
 
 import json
+import os
 import time
 
 from .errors import LLMValidationError, LLMRateLimitedError
@@ -85,12 +86,22 @@ class BaseJSONLLMClient:
             f"{self.max_validation_retries + 1} attempts: {validation_error}"
         )
 
+    def _pace(self) -> None:
+        """Space requests out when LLM_RPM (requests per minute) is set, for free tiers."""
+        rpm = float(os.environ.get("LLM_RPM") or 0)
+        if rpm > 0:
+            wait = getattr(self, "_next_call", 0.0) - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            self._next_call = time.monotonic() + 60.0 / rpm
+
     def _call_with_backoff(self, system: str, user: str, schema: dict) -> str:
         delay = self.base_backoff_seconds
         last_exc: Exception | None = None
 
         for attempt in range(self.max_retryable_attempts):
             try:
+                self._pace()
                 return self._call_once(system, user, schema)
             except _RateLimited as e:
                 last_exc = e

@@ -1,0 +1,5 @@
+name: Schema or data-contract changes
+category: schema_change
+signs: load errors, new nulls, a column missing or retyped
+checks: schema of source and target, recent schema changes, consumers in lineage
+fixes: restore the contract or adapt the consumer

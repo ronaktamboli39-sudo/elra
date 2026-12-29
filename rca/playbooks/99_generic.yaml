@@ -1,0 +1,5 @@
+name: Generic fallback for unseen classes
+category: unknown
+signs: anything that fits no playbook
+checks: find the first bad asset upstream, then what changed just before onset; rule out real business change and noise
+fixes: describe, do not guess; escalate with the missing evidence

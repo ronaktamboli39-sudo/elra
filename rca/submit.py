@@ -20,14 +20,16 @@ def main(ids: list[str], out: Path = ROOT / "submission") -> int:
     from rca.contracts import load_config
     from rca.usage import totals
 
-    provider = "gemini" if os.environ.get("GEMINI_API_KEY") else (
-        "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else None)
+    provider = os.environ.get("LLM_PROVIDER") or "gemini" if os.environ.get("GEMINI_API_KEY") else (
+        "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else os.environ.get("LLM_PROVIDER"))
     if not provider:
         print("Set GEMINI_API_KEY or ANTHROPIC_API_KEY first.")
         return 1
     os.environ["RCA_TRACE_DIR"] = str(out / "traces")
     os.environ["RCA_APPROVAL_DIR"] = str(out / "approvals")
     failed = 0
+    if ids == ["all"]:
+        ids = sim.list_scenarios("dev")
     for scenario in ids or ["d_02", "d_05", "d_11"]:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             cfg = load_config(sim.generate_world(scenario, Path(tmp), 0))

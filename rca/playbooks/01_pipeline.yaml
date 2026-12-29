@@ -1,0 +1,5 @@
+name: Data pipeline failures
+category: pipeline_failure
+signs: stale or partial tables, missing rows, failed or stuck runs
+checks: run history, rows read vs written, first failed upstream task, its logs
+fixes: rerun or backfill after the cause is fixed; escalate

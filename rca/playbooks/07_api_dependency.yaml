@@ -1,0 +1,5 @@
+name: API failures, rate limits, dependency issues
+category: upstream_source
+signs: error status codes, retries, partial ingestion
+checks: API status history, retry logs, request volume, rows ingested
+fixes: back off, wait, or escalate to the owner of the dependency

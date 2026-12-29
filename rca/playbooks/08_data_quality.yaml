@@ -1,0 +1,5 @@
+name: Data quality or unexpected source data
+category: data_quality
+signs: duplicates, nulls, unit or distribution shifts, jobs still succeed
+checks: profile the earliest raw table over time, segment by category
+fixes: quarantine and correct data; add a validation rule

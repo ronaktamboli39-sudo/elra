@@ -50,6 +50,7 @@ def compute_confidence(
         }
 
     supporting = [evidence_by_id[eid] for eid in leading.supporting if eid in evidence_by_id]
+    supporting = [e for e in supporting if e.tool != "search_past_incidents"]  # a lead, not proof
     contradicting = [evidence_by_id[eid] for eid in leading.contradicting if eid in evidence_by_id]
 
     direct_evidence = _direct_evidence_score(supporting)
